@@ -11,7 +11,9 @@ if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true });
 
 const line = readFileSync(join(botDir, "entry.txt"), "utf8").trim();
 const words = line.split(/\s+/).filter(Boolean).length;
-if (line.length === 0 || line.length > 280 || words > 25 || line.includes("\n") || !line.endsWith(".")) {
+// Reject CR/tab/double spaces so it stays one clean chat message, and keep the ruling opener.
+const clean = !/[\r\t]/.test(line) && !line.includes("  ") && line.startsWith("Official ruling:");
+if (line.length === 0 || line.length > 280 || words > 25 || line.includes("\n") || !line.endsWith(".") || !clean) {
   throw new Error(`entry must be one message of <=25 words and 1-280 characters, got ${words} words, ${line.length} chars`);
 }
 writeFileSync(join(outDir, "entry.txt"), line + "\n", "utf8");
